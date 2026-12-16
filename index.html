@@ -257,7 +257,10 @@ body{background:#c4c4c4}
 #static-deck .static-controls a,#static-deck .static-controls span{display:grid;place-items:center;min-height:36px;padding:3px 5px;border:1px solid var(--line);background:var(--control);color:inherit;text-decoration:none;font-size:inherit}
 #static-deck .static-controls span{opacity:.48}
 .bird-deck-stage,.bird-grid .bird-card-details,.bird-card-details .bird-photo,.bird-card-details .bird-photo img{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.bird-deck-stage{overflow:hidden;isolation:isolate;cursor:grab}
+.bird-deck-stage{overflow:visible;isolation:isolate;cursor:grab}
+/* La tarjeta puede cruzar los bordes durante el swipe; el mapa conserva su capa fija. */
+html{overflow-x:hidden;overflow-x:clip}
+.bird-deck-stage.is-dragging,.bird-deck-stage:has(>.bird-card-details.is-behind){z-index:11}
 .bird-deck-stage>.bird-card-details{position:relative;z-index:2;transform-origin:50% 85%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
 .bird-deck-stage>.bird-card-details.is-behind{position:absolute;inset:0 auto auto 0;width:100%;z-index:1;pointer-events:none;transform-origin:center center}
 .bird-deck-stage.is-dragging>.bird-card-details,.bird-deck-stage.is-dragging>.bird-card-details *{cursor:grabbing}
