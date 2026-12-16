@@ -647,7 +647,7 @@ function makeBird(row,id,{field=false,match='',recording}={}){
   const open=trigger=>{
     if(article.classList.contains('is-flipped'))return;
     frontTrigger=trigger;
-    if(!back){back=node('section','','flip-back');const top=node('div','','flip-top'),label=node('h2','','flip-name'),close=node('button','Volver','flip-return');close.type='button';close.setAttribute('aria-label','Volver a la fotografía');close.onclick=()=>flipBack();top.append(label,close);back.append(top,node('div','','flip-body'));article.append(back);}
+    if(!back){back=node('section','','flip-back');const top=node('div','','flip-top'),label=node('h2','','flip-name'),close=node('button','←','flip-return square-control');close.type='button';close.setAttribute('aria-label','Volver a la fotografía');close.onclick=()=>flipBack();top.append(label,close);back.append(top,node('div','','flip-body'));article.append(back);}
     back.removeAttribute('inert');back.removeAttribute('aria-hidden');article.classList.remove('flip-front');article.classList.add('is-flipped');
     for(const el of article.querySelectorAll('.bird-photo-frame,.bird-card-copy')){el.setAttribute('inert','');el.setAttribute('aria-hidden','true');}
     openBirdDetails(row,id,{recording,trigger,panel:back,onClose:flipBack});
@@ -721,11 +721,6 @@ function replaceBirdCards(grid,cards){
   if(!cards.length)return;
 
   const multi=cards.length>1;
-  const header=node('div','','bird-deck-head');
-  const counter=node('span','','bird-deck-counter');
-  counter.setAttribute('role','status');
-  counter.setAttribute('aria-atomic','true');
-  header.append(counter);
   const stage=node('div','','bird-deck-stage');
   const mapTile=grid.id==='search-results'?node('div','','bird-map-tile'):null;
   let mini=null;
@@ -738,14 +733,16 @@ function replaceBirdCards(grid,cards){
   stage.setAttribute('role','group');
   stage.setAttribute('aria-label','Una tarjeta de ave a la vez');
   if(multi)stage.tabIndex=0;
-  grid.append(header,stage);
+  grid.append(stage);
 
   let index=0,busy=false,gesture=null,behind=null,ignoreClickUntil=0;
   const active=()=>cards[index];
   const available=step=>index+step>=0&&index+step<cards.length;
-  const sync=()=>{
-    counter.textContent=(index+1)+'/'+cards.length;
-    counter.setAttribute('aria-label','Ave '+(index+1)+' de '+cards.length);
+  const setCounter=(card,pos)=>{
+    let counter=card.querySelector(':scope > .bird-deck-counter');
+    if(!counter){counter=node('span','','bird-deck-counter');counter.setAttribute('role','status');counter.setAttribute('aria-atomic','true');card.append(counter);}
+    counter.textContent=(pos+1)+'/'+cards.length;
+    counter.setAttribute('aria-label','Ave '+(pos+1)+' de '+cards.length);
   };
   function resetCard(card){
     card.style.transition='';card.style.transform='';card.style.opacity='';
@@ -760,6 +757,7 @@ function replaceBirdCards(grid,cards){
     behind=target;resetCard(behind);behind.classList.add('is-behind');
     behind.setAttribute('aria-hidden','true');behind.setAttribute('inert','');
     behind.style.transform='scale(.965)';
+    setCounter(behind,index+step);
     stage.insertBefore(behind,active());
     behind.loadPhoto?.();
     return behind;
@@ -792,7 +790,7 @@ function replaceBirdCards(grid,cards){
     }else stage.append(card);
     card.loadPhoto?.();
     const image=card.querySelector('.bird-photo img');if(image)image.loading='eager';
-    sync();return card;
+    setCounter(card,index);return card;
   }
   function animateTo(card,transform,duration){
     return new Promise(resolve=>{
@@ -822,7 +820,7 @@ function replaceBirdCards(grid,cards){
     for(const audio of old.querySelectorAll('audio'))audio.pause();
     if(old.contains(document.activeElement))stage.focus({preventScroll:true});
     const distance=Math.max(stage.offsetWidth,window.innerWidth,200)*1.45;
-    await animateTo(old,'translate3d('+step*distance+'px, 18px, 0) rotate('+step*19+'deg)',235);
+    await animateTo(old,'translate3d('+(-step*distance)+'px, 18px, 0) rotate('+(-step*19)+'deg)',235);
     if(!stage.isConnected){resetCard(old);removeBehind();busy=false;return;}
     old.closeFlip?.();resetCard(old);index+=step;
     const current=place();busy=false;
@@ -850,7 +848,7 @@ function replaceBirdCards(grid,cards){
     }
     if(gesture.axis!=='x')return;
     if(event.cancelable)event.preventDefault();
-    const step=dx>=0?1:-1,travel=dx*(available(step)?1:.22);
+    const step=dx>=0?-1:1,travel=dx*(available(step)?1:.22);
     const card=active(),back=prepareBehind(step);
     if(back){const progress=Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.35,1));back.style.transform='scale('+(0.965+0.035*progress)+')';}
     card.style.transition='none';
@@ -866,7 +864,7 @@ function replaceBirdCards(grid,cards){
       if(event?.cancelable)event.preventDefault();
       const threshold=Math.max(32,Math.min(64,stage.offsetWidth*.16));
       const flick=Math.abs(dx)>19&&Math.abs(dx)/elapsed>.32;
-      if(!cancelled&&(Math.abs(dx)>=threshold||flick)&&available(dx>0?1:-1)){go(dx>0?1:-1);return;}
+      if(!cancelled&&(Math.abs(dx)>=threshold||flick)&&available(dx>0?-1:1)){go(dx>0?-1:1);return;}
       glideBack();
     }else removeBehind();
   }
@@ -1112,15 +1110,22 @@ function appendRecording(article,scientific,name,playInline,recording){
   load.setAttribute('aria-label','Buscar canto de '+name);
   const show=([url,credit,id])=>{
     const audio=node('audio');
-    audio.controls=true;
+    audio.controls=false;
     audio.preload='none';
     audio.src=url;
     audio.setAttribute('aria-label','Grabación de '+name);
-    audio.addEventListener('error',()=>{
-      audio.remove();
-      section.prepend(node('p','No se pudo reproducir esta grabación.','bird-note'));
-    },{once:true});
-    section.replaceChildren(audio);
+    const player=node('div','','sound-player'),play=node('button','▶','square-control sound-play');
+    play.type='button';play.setAttribute('aria-label','Reproducir canto de '+name);
+    const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='1';seek.step='0.1';seek.value='0';seek.disabled=true;seek.className='sound-progress';seek.setAttribute('aria-label','Posición de la grabación');
+    const clock=node('span','0:00','sound-time');
+    const time=t=>{t=Math.max(0,Math.floor(Number.isFinite(t)?t:0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+    const sync=()=>{const playing=!audio.paused&&!audio.ended;play.textContent=playing?'Ⅱ':'▶';play.setAttribute('aria-label',(playing?'Pausar':'Reproducir')+' canto de '+name);if(Number.isFinite(audio.duration)&&audio.duration>0){seek.max=String(audio.duration);seek.disabled=false;seek.value=String(audio.currentTime);clock.textContent=time(audio.currentTime)+' / '+time(audio.duration);}else clock.textContent=time(audio.currentTime);};
+    play.onclick=async()=>{if(!audio.paused){audio.pause();return;}try{await audio.play();}catch{if(!section.querySelector('.sound-error'))section.append(node('p','No se pudo reproducir esta grabación.','bird-note sound-error'));}};
+    seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value);sync();};
+    for(const event of ['play','pause','ended','timeupdate','loadedmetadata','durationchange'])audio.addEventListener(event,sync);
+    audio.addEventListener('error',()=>{play.disabled=true;seek.disabled=true;if(!section.querySelector('.sound-error'))section.append(node('p','No se pudo reproducir esta grabación.','bird-note sound-error'));},{once:true});
+    player.append(audio,play,seek,clock);
+    section.replaceChildren(player);
     if(credit)section.append(node('small',credit,'bird-credit'));
     appendReference(section,observationURL(id),'Fuente del sonido');
   };
@@ -1234,19 +1239,20 @@ function syncTraitTiles(){
   }
 }
 function setupTraitTiles(){
-  for(const button of document.querySelectorAll('[data-trait]'))button.onclick=()=>{
+  const tabs=[...document.querySelectorAll('[data-trait]')];
+  const closeTraits=()=>{for(const tab of tabs){tab.setAttribute('aria-expanded','false');$('#trait-'+tab.dataset.trait).hidden=true;}};
+  for(const button of tabs)button.onclick=()=>{
     const open=button.getAttribute('aria-expanded')!=='true';
-    for(const tab of document.querySelectorAll('[data-trait]')){
-      const selected=open&&tab===button;
-      tab.setAttribute('aria-expanded',String(selected));
-      $('#trait-'+tab.dataset.trait).hidden=!selected;
-    }
+    closeTraits();
+    if(open){button.setAttribute('aria-expanded','true');$('#trait-'+button.dataset.trait).hidden=false;}
   };
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mode-see'))closeTraits();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const current=tabs.find(t=>t.getAttribute('aria-expanded')==='true');if(current){closeTraits();current.focus();}}});
   function optionButton(select,option,label){
     const button=node('button',label||option.textContent);
     button.type='button';button.dataset.traitSelect=select.id;button.dataset.traitValue=option.value;
     button.title=option.textContent;
-    button.onclick=()=>{select.value=option.value;syncTraitTiles();select.dispatchEvent(new Event('change',{bubbles:true}));};
+    button.onclick=()=>{select.value=option.value;syncTraitTiles();select.dispatchEvent(new Event('change',{bubbles:true}));closeTraits();};
     return button;
   }
   const size=$('#bird-size'),labels=['Cualquiera','Pequeño','Mediano','Grande'];
@@ -2030,14 +2036,14 @@ function paintBirdMapTile(card,canvas){
   for(let i=0;i<raster.length;i++){
     const id=raster[i];if(!id)continue;
     const x=i%w,y=Math.floor(i/w),offset=i*4;
-    image.data.set([...(zones.has(id)?[49,102,63]:[175,175,175]),255],offset);
+    image.data.set([...(zones.has(id)?[49,102,63]:[153,153,153]),255],offset);
   }
   layerCtx.putImageData(image,0,0);
   const [west,south,east,north]=atlas.bounds;
   const ratio=(east-west)*Math.cos((south+north)/2*Math.PI/180)/(north-south);
   const width=canvas.width,height=canvas.height,pad=9;
   const mapHeight=Math.min(height-2*pad,(width-2*pad)/ratio),mapWidth=mapHeight*ratio;
-  ctx.fillStyle='#c9c9c9';ctx.fillRect(0,0,width,height);
+  ctx.clearRect(0,0,width,height);
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(layer,(width-mapWidth)/2,(height-mapHeight)/2,mapWidth,mapHeight);
   canvas.dataset.scientific=card.dataset.scientific;
@@ -2055,7 +2061,7 @@ function renderFlatMap(raster,w,h,bounds){
     for(let i=0;i<raster.length;i++){
       const id=raster[i],x=i%w,y=Math.floor(i/w),offset=i*4;
       if(!id){image.data.set([0,0,0,0],offset);continue;}
-      const color=selected.has(id)?[49,102,63]:[175,175,175];
+      const color=selected.has(id)?[49,102,63]:[153,153,153];
       image.data.set([...color,255],offset);
     }
     layerCtx.putImageData(image,0,0);
