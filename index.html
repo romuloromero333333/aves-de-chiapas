@@ -416,6 +416,13 @@ body{background:#c4c4c4}
 
 
 /* v21 · Inicio ligero y animación sin filtro en tiempo real. */
+
+/* Firma rr centrada en la fotografía; sin flujo adicional de página. */
+.guide-cover{margin-top:0;margin-bottom:0}
+@media(max-width:430px){.guide-cover{margin-top:0;margin-bottom:0}}
+.guide-cover #logo{width:clamp(27px,8vw,41px);height:auto;aspect-ratio:66/42;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(36.862745%);background:transparent}
+.guide-cover #logo[hidden]{display:none}
+.guide-cover .bird-card-details.is-flipped #logo{visibility:hidden}
 </style>
 </head>
 <body>
@@ -505,7 +512,7 @@ body{background:#c4c4c4}
   <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit">Consultar</button></form>
   <div id="answer" aria-live="polite"></div>
 </section>
-<footer class="cover-logo-footer"><canvas id="logo" width="66" height="42" role="img" aria-label="Logo de Rómulo Romero"></canvas></footer>
+<canvas id="logo" width="66" height="42" role="img" aria-label="Logo de Rómulo Romero" hidden></canvas>
 </main>
 <dialog id="bird-details" aria-labelledby="bird-details-title">
   <div class="bird-details-head">
@@ -517,6 +524,22 @@ body{background:#c4c4c4}
     <div id="bird-details-content"></div>
   </div>
 </dialog>
+<script>
+(function(){
+  const signature=document.getElementById('logo');
+  const results=document.getElementById('search-results');
+  if(!signature||!results)return;
+  function placeSignature(){
+    const photo=results.querySelector('.bird-deck-stage > .bird-card-details:not(.is-behind) > .bird-photo-frame');
+    if(photo){
+      if(signature.parentNode!==photo)photo.appendChild(signature);
+      signature.hidden=false;
+    }else signature.hidden=true;
+  }
+  new MutationObserver(placeSignature).observe(results,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
+})();
+</script>
 <script defer src="app.js?v=21"></script>
 </body>
 </html>
