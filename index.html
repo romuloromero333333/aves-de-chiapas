@@ -431,7 +431,31 @@ html{overflow-x:hidden;overflow-x:clip}
 .guide-cover .bird-deck-stage>.bird-card-details .bird-photo-frame,
 .guide-cover .bird-deck-stage>.bird-card-details .bird-photo{background:transparent!important}
 /* Evita que se encimen dos fotografías o textos sobre el fondo fijo. */
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind{visibility:hidden}
+.guide-cover .bird-deck-stage>.bird-card-details.is-behind{visibility:visible}
+/* Filter sheet overlays the card without changing the fixed map or deck dimensions. */
+.guide-cover .filter-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide-cover #filter-search{background:#5e5e5e;color:#f0f0f0}
+#cover-tray{position:relative}
+#filter-popup{position:absolute;inset:4px;z-index:4;background:var(--card);padding:6px;display:grid;grid-template-rows:minmax(0,1fr) minmax(110px,var(--filter-map-width));gap:6px;--filter-map-width:clamp(96px,42%,200px)}
+#filter-popup[hidden]{display:none!important}
+#filter-popup h3{font-size:.86rem;font-weight:700;line-height:1.2;margin:0 0 5px}
+#filter-popup .filter-top{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#filter-popup .filter-top h3:not(:first-child){margin-top:8px}
+#filter-popup .trait-panel{position:static;border:0;background:transparent;margin:0;padding:0;max-height:none;overflow:visible;box-shadow:none}
+#filter-popup .trait-options button,#filter-popup .color-filter{min-height:32px;padding:4px 3px}
+#filter-popup #size-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+#filter-popup .filter-habitat{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--filter-map-width);gap:6px;align-items:start}
+#filter-popup .filter-habitat-list{min-height:0;height:100%;display:flex;flex-direction:column}
+#filter-popup #trait-habitat{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#filter-popup #habitat-options .trait-options{grid-template-columns:minmax(0,1fr)}
+#filter-popup #habitat-options .trait-section-label{margin:6px 0 3px}
+#filter-preview-map{display:block;width:100%;height:auto;aspect-ratio:1;align-self:end}
+#cover-tray:has(.bird-deck-stage>.bird-map-tile) #filter-preview-map{display:none}
+.guide-cover.filters-open .bird-deck-stage{isolation:auto;z-index:auto}
+.guide-cover.filters-open .bird-deck-stage>.bird-card-details{visibility:hidden;pointer-events:none}
+.guide-cover.filters-open .bird-deck-stage>.bird-map-tile{z-index:5;visibility:visible}
+.guide-cover.filters-open #cover-tray:has(#search-results:empty){min-height:clamp(380px,65dvh,520px)}
+
 </style>
 </head>
 <body>
@@ -445,29 +469,9 @@ html{overflow-x:hidden;overflow-x:clip}
   </div>
   <div id="mode-hear" class="search-panel" hidden></div>
   <div id="mode-see" class="search-panel">
-    <div class="search-modes trait-tabs" role="group" aria-label="Filtros del ave">
-      <button type="button" data-trait="color" aria-controls="trait-color" aria-expanded="false">Color</button>
-      <button type="button" data-trait="size" aria-controls="trait-size" aria-expanded="false">Tamaño</button>
-      <button type="button" data-trait="habitat" aria-controls="trait-habitat" aria-expanded="false">Hábitat</button>
-    </div>
-    <div class="trait-panel" id="trait-color" hidden>
-      <div id="color-filters" class="filters" role="group" aria-label="Filtrar por colores de plumaje"></div>
-      <details class="photo-sampler">
-      <summary>Tomar un color de mi foto</summary>
-      <p class="notes">Abre una foto y toca una parte del plumaje.</p>
-      <input id="color-file" type="file" accept="image/*" aria-label="Foto del ave para muestrear el plumaje">
-      <canvas id="sample-photo" hidden aria-label="Vista de la foto. Toca el plumaje para obtener su color."></canvas>
-      <div class="photo-sampling-actions"><span id="sample-status" class="notes" aria-live="polite"></span><button id="close-photo" type="button" class="text-action" hidden>Quitar foto</button></div>
-      <div id="sample-choices" class="sample-choices" hidden><span id="sample-swatch" class="color-swatch" aria-hidden="true"></span><button id="apply-sample" type="button"></button></div>
-      </details>
-    </div>
-    <div class="trait-panel" id="trait-size" hidden>
-      <select id="bird-size" aria-label="Tamaño" hidden><option value="">Cualquiera</option><option value="small">Como un gorrión o menor</option><option value="medium">Como una paloma</option><option value="large">Más grande que una paloma</option></select>
-      <div class="trait-options" id="size-options" role="group" aria-label="Tamaño del ave"></div>
-    </div>
-    <div class="trait-panel" id="trait-habitat" hidden>
-      <select id="bird-habitat" aria-label="Hábitat / lugar" disabled hidden><option value="zone:0">Todo Chiapas</option></select>
-      <div id="habitat-options"></div>
+    <div class="search-modes trait-tabs filter-actions" role="group" aria-label="Filtrar y buscar aves">
+      <button type="button" id="filter-toggle" aria-controls="filter-popup" aria-expanded="false">Filtro</button>
+      <button type="button" id="filter-search">Buscar</button>
     </div>
   </div>
   <form id="mode-photo" class="search-panel photo-identify cover-photo" hidden>
@@ -483,6 +487,39 @@ html{overflow-x:hidden;overflow-x:clip}
     <p id="search-status" class="notes" role="status" hidden></p>
     <div id="static-deck" role="status" aria-live="polite"><p style="margin:8px">Cargando las aves…</p><noscript><p>Activa JavaScript para explorar el catálogo.</p></noscript></div>
     <div id="search-results" class="bird-grid"></div>
+    <div id="filter-popup" hidden role="region" aria-label="Filtros del ave">
+      <div class="filter-top">
+        <h3>Color</h3>
+    <div class="trait-panel" id="trait-color">
+      <div id="color-filters" class="filters" role="group" aria-label="Filtrar por colores de plumaje"></div>
+      <details class="photo-sampler">
+      <summary>Tomar un color de mi foto</summary>
+      <p class="notes">Abre una foto y toca una parte del plumaje.</p>
+      <input id="color-file" type="file" accept="image/*" aria-label="Foto del ave para muestrear el plumaje">
+      <canvas id="sample-photo" hidden aria-label="Vista de la foto. Toca el plumaje para obtener su color."></canvas>
+      <div class="photo-sampling-actions"><span id="sample-status" class="notes" aria-live="polite"></span><button id="close-photo" type="button" class="text-action" hidden>Quitar foto</button></div>
+      <div id="sample-choices" class="sample-choices" hidden><span id="sample-swatch" class="color-swatch" aria-hidden="true"></span><button id="apply-sample" type="button"></button></div>
+      </details>
+    </div>
+
+        <h3>Tamaño</h3>
+    <div class="trait-panel" id="trait-size">
+      <select id="bird-size" aria-label="Tamaño" hidden><option value="">Cualquiera</option><option value="small">Como un gorrión o menor</option><option value="medium">Como una paloma</option><option value="large">Más grande que una paloma</option></select>
+      <div class="trait-options" id="size-options" role="group" aria-label="Tamaño del ave"></div>
+    </div>
+
+      </div>
+      <div class="filter-habitat">
+        <div class="filter-habitat-list">
+          <h3>Hábitat</h3>
+    <div class="trait-panel" id="trait-habitat">
+      <select id="bird-habitat" aria-label="Hábitat / lugar" disabled hidden><option value="zone:0">Todo Chiapas</option></select>
+      <div id="habitat-options"></div>
+    </div>
+        </div>
+        <canvas id="filter-preview-map" width="180" height="180" role="img" aria-label="Hábitat seleccionado en Chiapas"></canvas>
+      </div>
+    </div>
   </div>
 </section>
 <details id="cover-map">
@@ -553,6 +590,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=25"></script>
+<script defer src="app.js?v=29"></script>
 </body>
 </html>

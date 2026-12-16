@@ -736,7 +736,7 @@ function replaceBirdCards(grid,cards){
   if(multi)stage.tabIndex=0;
   grid.append(stage);
 
-  let index=0,busy=false,gesture=null,behind=null,ignoreClickUntil=0;
+  let index=0,busy=false,gesture=null,behind=null,behindStep=0,ignoreClickUntil=0;
   const resident=new Map();
   const cardAt=pos=>{if(!resident.has(pos))resident.set(pos,cards[pos]());return resident.get(pos);};
   const active=()=>cardAt(index);
@@ -749,16 +749,20 @@ function replaceBirdCards(grid,cards){
     counter.setAttribute('aria-label','Ave '+(pos+1)+' de '+cards.length);
   };
   function resetCard(card){
-    card.style.transition='';card.style.transform='';card.style.opacity='';
+    card.style.transition='';card.style.transform='';card.style.opacity='';card.style.clipPath='';
     card.classList.remove('is-behind');card.removeAttribute('aria-hidden');card.removeAttribute('inert');
   }
-  function removeBehind(){if(behind){behind.remove();resetCard(behind);behind=null;}}
+  function revealBehind(card,step,progress){
+    const edge=(100-Math.max(0,Math.min(1,progress))*100).toFixed(2)+'%';
+    card.style.clipPath=step>0?'inset(0 0 0 '+edge+')':'inset(0 '+edge+' 0 0)';
+  }
+  function removeBehind(){if(behind){behind.remove();resetCard(behind);behind=null;behindStep=0;}}
   function prepareBehind(step){
     const target=available(step)?cardAt(index+step):null;
     if(target===behind)return behind;
     removeBehind();
     if(!target)return null;
-    behind=target;resetCard(behind);behind.classList.add('is-behind');
+    behind=target;behindStep=step;resetCard(behind);behind.classList.add('is-behind');revealBehind(behind,step,0);
     behind.setAttribute('aria-hidden','true');behind.setAttribute('inert','');
     behind.style.transform='scale(.965)';
     setCounter(behind,index+step);
@@ -812,7 +816,8 @@ function replaceBirdCards(grid,cards){
   async function glideBack(){
     if(busy)return;
     busy=true;stage.classList.remove('is-dragging');
-    const card=active();await animateTo(card,'translate3d(0,0,0) rotate(0deg)',165);
+    const card=active();if(behind){behind.style.transition=reducedMotion.matches?'none':'clip-path 165ms ease-out';revealBehind(behind,behindStep,0);}
+    await animateTo(card,'translate3d(0,0,0) rotate(0deg)',165);
     resetCard(card);removeBehind();busy=false;
   }
   async function go(step){
@@ -821,7 +826,7 @@ function replaceBirdCards(grid,cards){
     busy=true;gesture=null;stage.classList.remove('is-dragging');
     const old=active();
     const nextCard=prepareBehind(step);
-    if(nextCard){nextCard.style.transition='transform 180ms ease-out';nextCard.style.transform='scale(1)';}
+    if(nextCard){nextCard.style.transition=reducedMotion.matches?'none':'transform 180ms ease-out, clip-path 200ms ease-out';nextCard.style.transform='scale(1)';revealBehind(nextCard,step,1);}
     for(const audio of old.querySelectorAll('audio'))audio.pause();
     if(old.contains(document.activeElement))stage.focus({preventScroll:true});
     const distance=Math.max(stage.offsetWidth,window.innerWidth,200)*1.45;
@@ -855,7 +860,7 @@ function replaceBirdCards(grid,cards){
     if(event.cancelable)event.preventDefault();
     const step=dx>=0?-1:1,travel=dx*(available(step)?1:.22);
     const card=active(),back=prepareBehind(step);
-    if(back){const progress=Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.35,1));back.style.transform='scale('+(0.965+0.035*progress)+')';}
+    if(back){const progress=Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.35,1));back.style.transform='scale('+(0.965+0.035*progress)+')';revealBehind(back,step,Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.7,1)));}
     card.style.transition='none';
     card.style.transform='translate3d('+travel+'px,'+Math.max(-25,Math.min(25,dy*.18))+'px,0) rotate('+Math.max(-18,Math.min(18,travel/16))+'deg)';
   }
@@ -944,7 +949,7 @@ function refreshColorFilters(){
     button.setAttribute('aria-pressed',id?selectedColors.has(id):!selectedColors.size);
   }
   syncTraitTiles();
-  if(atlas){showBirds();renderFieldResults();}
+  if(atlas&&$('#filter-popup').hidden){showBirds();renderFieldResults();}
 }
 function renderColorFilters(){
   const bar=$('#color-filters');
@@ -1234,30 +1239,52 @@ function photoMatch([row],description=''){
   const tones=[...(speciesPlumage[row[2]]||'')].map(id=>plumageColors[id].label.toLowerCase());
   return tones.length?'Plumaje de referencia: '+tones.join(', ')+'.':'Compara la forma del pico, el tamaño y el plumaje.';
 }
+let closeTraitSheet=()=>{};
 function syncTraitTiles(){
-  for(const button of document.querySelectorAll('[data-trait]')){
-    const choice=button.dataset.trait;
-    button.classList.toggle('has-choice',choice==='color'?selectedColors.size>0:choice==='size'?Boolean($('#bird-size').value):$('#bird-habitat').value!=='zone:0');
-  }
+  const toggle=$('#filter-toggle');
+  if(toggle)toggle.classList.toggle('has-choice',selectedColors.size>0||Boolean($('#bird-size').value)||$('#bird-habitat').value!=='zone:0');
   for(const button of document.querySelectorAll('[data-trait-select]')){
     button.setAttribute('aria-pressed',String($('#'+button.dataset.traitSelect).value===button.dataset.traitValue));
   }
 }
 function setupTraitTiles(){
-  const tabs=[...document.querySelectorAll('[data-trait]')];
-  const closeTraits=()=>{for(const tab of tabs){tab.setAttribute('aria-expanded','false');$('#trait-'+tab.dataset.trait).hidden=true;}};
-  for(const button of tabs)button.onclick=()=>{
-    const open=button.getAttribute('aria-expanded')!=='true';
-    closeTraits();
-    if(open){button.setAttribute('aria-expanded','true');$('#trait-'+button.dataset.trait).hidden=false;}
-  };
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mode-see'))closeTraits();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const current=tabs.find(t=>t.getAttribute('aria-expanded')==='true');if(current){closeTraits();current.focus();}}});
+  const popup=$('#filter-popup'),toggle=$('#filter-toggle'),search=$('#filter-search'),cover=$('.guide-cover');
+  const sizeSelect=$('#bird-size'),habitatSelect=$('#bird-habitat');
+  let snapshot=null;
+  function openTraits(){
+    if(!popup.hidden)return;
+    snapshot={colors:[...selectedColors],size:sizeSelect.value,habitat:habitatSelect.value};
+    const active=$('#search-results .bird-card-details:not(.is-behind)');
+    active?.closeFlip?.();
+    popup.hidden=false;cover.classList.add('filters-open');toggle.setAttribute('aria-expanded','true');
+    syncTraitTiles();paintFilterPreview();
+  }
+  function closeTraits(apply=false){
+    if(popup.hidden){
+      if(apply)habitatSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      return;
+    }
+    if(!apply&&snapshot){
+      selectedColors.clear();for(const color of snapshot.colors)selectedColors.add(color);
+      sizeSelect.value=snapshot.size;habitatSelect.value=snapshot.habitat;refreshColorFilters();
+    }
+    popup.hidden=true;cover.classList.remove('filters-open');toggle.setAttribute('aria-expanded','false');
+    snapshot=null;syncTraitTiles();
+    if(apply)habitatSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    else{
+      const card=$('#search-results .bird-card-details:not(.is-behind)'),canvas=$('#search-results .bird-map-tile canvas');
+      if(card&&canvas){delete canvas.dataset.scientific;paintBirdMapTile(card,canvas);canvas.parentElement.setAttribute('aria-label','Ecorregiones con registros de '+card.dataset.birdName);}
+    }
+  }
+  closeTraitSheet=closeTraits;
+  toggle.onclick=()=>popup.hidden?openTraits():closeTraits(false);
+  search.onclick=()=>closeTraits(true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.preventDefault();closeTraits(false);toggle.focus();}});
   function optionButton(select,option,label){
     const button=node('button',label||option.textContent);
     button.type='button';button.dataset.traitSelect=select.id;button.dataset.traitValue=option.value;
     button.title=option.textContent;
-    button.onclick=()=>{select.value=option.value;syncTraitTiles();select.dispatchEvent(new Event('change',{bubbles:true}));closeTraits();};
+    button.onclick=()=>{select.value=option.value;syncTraitTiles();if(select===habitatSelect)paintFilterPreview();};
     return button;
   }
   const size=$('#bird-size'),labels=['Cualquiera','Pequeño','Mediano','Grande'];
@@ -1303,6 +1330,7 @@ function setupFieldSearch(){
     renderFieldResults();
   }
   for(const button of buttons)button.onclick=()=>{
+    closeTraitSheet(false);
     searchMode=button.dataset.mode;
     $('.guide-cover').dataset.birdMode=searchMode;
     for(const tab of buttons){
@@ -2028,11 +2056,33 @@ async function enrichCatalogMap(card,canvas,stage){
   await catalogMapRequests.get(sci);
   if(stage.isConnected&&card.parentElement===stage&&!card.classList.contains('is-behind')&&regionsBySpecies.has(sci)){delete canvas.dataset.scientific;paintBirdMapTile(card,canvas);}
 }
+function paintFilterPreview(){
+  const popup=$('#filter-popup');
+  if(!popup||popup.hidden||!atlas||!zoneRaster)return;
+  const canvas=$('#search-results .bird-map-tile canvas')||$('#filter-preview-map');
+  if(!canvas)return;
+  const habitat=$('#bird-habitat');
+  const [kind,value]=habitat.value.split(':');
+  let zones;
+  if(kind==='city'&&cityCoordinates[value]){
+    const id=regionAt(...atlasCoordinates(...cityCoordinates[value]));
+    zones=new Set(id?[id]:[]);
+  }else if(Number(value)>0)zones=new Set([Number(value)]);
+  else zones=new Set(atlas.regions.map((r,i)=>r.cells?i+1:0).filter(Boolean));
+  drawMiniMap(canvas,zones);
+  canvas.dataset.scientific='__filter__';
+  if(canvas.parentElement.classList.contains('bird-map-tile'))canvas.parentElement.setAttribute('aria-label','Hábitat seleccionado: '+(habitat.selectedOptions[0]?.textContent||'Todo Chiapas'));
+}
 function paintBirdMapTile(card,canvas){
-  if(!canvas||!atlas||!zoneRaster||canvas.dataset.scientific===card.dataset.scientific)return;
+  if(!canvas||!atlas||!zoneRaster)return;
+  if(!$('#filter-popup').hidden){paintFilterPreview();return;}
+  if(canvas.dataset.scientific===card.dataset.scientific)return;
+  drawMiniMap(canvas,regionsBySpecies.get(card.dataset.scientific)||new Set());
+  canvas.dataset.scientific=card.dataset.scientific;
+}
+function drawMiniMap(canvas,zones){
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
-  const zones=regionsBySpecies.get(card.dataset.scientific)||new Set();
   const w=atlas.width,h=atlas.height,raster=zoneRaster;
   const layer=document.createElement('canvas');layer.width=w;layer.height=h;
   const layerCtx=layer.getContext('2d');
@@ -2051,7 +2101,6 @@ function paintBirdMapTile(card,canvas){
   ctx.clearRect(0,0,width,height);
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(layer,(width-mapWidth)/2,(height-mapHeight)/2,mapWidth,mapHeight);
-  canvas.dataset.scientific=card.dataset.scientific;
 }
 function renderFlatMap(raster,w,h,bounds){
   const canvas=$('#terrain'),ctx=canvas.getContext('2d');
