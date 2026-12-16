@@ -207,7 +207,7 @@ body{background:#c4c4c4}
 .guide-cover #qa{margin:7px 0 0;padding:0;border:0;background:transparent}
 .guide-cover #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;border:1px solid var(--cover-outline);background:#bdbdbd}
 .guide-cover #question{min-width:0;width:100%;height:44px;padding:0 8px;border:0;font-size:.9rem;background:transparent}
-.guide-cover #submit{min-height:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0 8px;background:#a3a3a3;color:var(--ink);font-size:.86rem}
+.guide-cover #submit{min-height:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0 8px;background:#5e5e5e;color:#f0f0f0;font-size:.86rem}
 .guide-cover #answer:not(:empty){margin-top:6px;padding:8px;border:1px solid var(--cover-outline);font-size:.9rem}
 .guide-cover #answer:empty{display:none}
 @media(max-width:430px){.guide-cover{width:calc(100% - 16px);margin:8px auto}.guide-cover .bird-deck-head{line-height:1.25}.guide-cover .bird-deck-head span+span{font-size:.7rem}.guide-cover #field-search .bird-grid:not(:empty){column-gap:4px}}
@@ -384,7 +384,7 @@ body{background:#c4c4c4}
 @media(prefers-reduced-motion:reduce){.bird-card-details.is-flipped>.flip-back,.bird-card-details.flip-front>.bird-photo-frame,.bird-card-details.flip-front>.bird-card-copy,#static-deck .static-bird>summary,#static-deck .static-bird[open]>.static-extra{animation:none}}
 
 /* v20 · Carátula continua: mapa fijo, contador dentro de la tarjeta y filtros flotantes. */
-.guide-cover{--card:var(--cover-tile);--map-land:#999999;--accent:#31663f}
+.guide-cover{--card:var(--cover-tile);--map-land:#5e5e5e;--accent:#31663f}
 .guide-cover .cover-flight{filter:none}
 .guide-cover #cover-tray{background:var(--card)}
 .guide-cover .bird-grid:not(:empty){gap:0}
@@ -544,6 +544,6 @@ body{background:#c4c4c4}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=21"></script>
+<script defer src="app.js?v=25"></script>
 </body>
 </html>
