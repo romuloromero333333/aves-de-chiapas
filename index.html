@@ -426,6 +426,12 @@ html{overflow-x:hidden;overflow-x:clip}
 .guide-cover #logo{width:clamp(27px,8vw,41px);height:auto;aspect-ratio:66/42;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(36.862745%);background:transparent}
 .guide-cover #logo[hidden]{display:none}
 .guide-cover .bird-card-details.is-flipped #logo{visibility:hidden}
+/* El marco y su fondo quedan fijos; al deslizar solo viaja el contenido. */
+.guide-cover .bird-deck-stage>.bird-card-details,
+.guide-cover .bird-deck-stage>.bird-card-details .bird-photo-frame,
+.guide-cover .bird-deck-stage>.bird-card-details .bird-photo{background:transparent!important}
+/* Evita que se encimen dos fotografías o textos sobre el fondo fijo. */
+.guide-cover .bird-deck-stage>.bird-card-details.is-behind{visibility:hidden}
 </style>
 </head>
 <body>
