@@ -739,9 +739,10 @@ function replaceBirdCards(grid,cards){
   let index=0,busy=false,gesture=null,behind=null,behindStep=0,ignoreClickUntil=0;
   const resident=new Map();
   const cardAt=pos=>{if(!resident.has(pos))resident.set(pos,cards[pos]());return resident.get(pos);};
+  const wrap=pos=>(pos%cards.length+cards.length)%cards.length;
   const active=()=>cardAt(index);
-  const trimCards=()=>{for(const [pos,card] of resident)if(Math.abs(pos-index)>1){for(const audio of card.querySelectorAll('audio'))audio.pause();card.remove();resident.delete(pos);}};
-  const available=step=>index+step>=0&&index+step<cards.length;
+  const trimCards=()=>{const keep=new Set([index,wrap(index-1),wrap(index+1)]);for(const [pos,card] of resident)if(!keep.has(pos)){for(const audio of card.querySelectorAll('audio'))audio.pause();card.remove();resident.delete(pos);}};
+  const available=step=>cards.length>1&&step!==0;
   const setCounter=(card,pos)=>{
     let counter=card.querySelector(':scope > .bird-deck-counter');
     if(!counter){counter=node('span','','bird-deck-counter');counter.setAttribute('role','status');counter.setAttribute('aria-atomic','true');card.append(counter);}
@@ -758,14 +759,14 @@ function replaceBirdCards(grid,cards){
   }
   function removeBehind(){if(behind){behind.remove();resetCard(behind);behind=null;behindStep=0;}}
   function prepareBehind(step){
-    const target=available(step)?cardAt(index+step):null;
-    if(target===behind)return behind;
+    const target=available(step)?cardAt(wrap(index+step)):null;
+    if(target===behind){if(behind)behindStep=step;return behind;}
     removeBehind();
     if(!target)return null;
     behind=target;behindStep=step;resetCard(behind);behind.classList.add('is-behind');revealBehind(behind,step,0);
     behind.setAttribute('aria-hidden','true');behind.setAttribute('inert','');
     behind.style.transform='scale(.965)';
-    setCounter(behind,index+step);
+    setCounter(behind,wrap(index+step));
     stage.insertBefore(behind,active());
     behind.loadPhoto?.();
     return behind;
@@ -832,7 +833,7 @@ function replaceBirdCards(grid,cards){
     const distance=Math.max(stage.offsetWidth,window.innerWidth,200)*1.45;
     await animateTo(old,'translate3d('+(-step*distance)+'px, 18px, 0) rotate('+(-step*19)+'deg)',235);
     if(!stage.isConnected){resetCard(old);removeBehind();busy=false;return;}
-    old.closeFlip?.();resetCard(old);index+=step;
+    old.closeFlip?.();resetCard(old);index=wrap(index+step);
     const current=place();busy=false;
     if(grid.id==='search-results'&&$('#cover-map').open)showSpeciesOnMap(current.dataset.birdName,current.dataset.scientific,{focus:false});
   }
