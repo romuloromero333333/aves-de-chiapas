@@ -208,10 +208,20 @@ body{background:#c4c4c4}
 .guide-cover #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;border:1px solid var(--cover-outline);background:#bdbdbd}
 .guide-cover #question{min-width:0;width:100%;height:44px;padding:0 8px;border:0;font-size:.9rem;background:transparent}
 .guide-cover #submit{min-height:44px;width:44px;min-width:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0;background:#858585;color:#f0f0f0;font-size:1.4rem;line-height:1;display:grid;place-items:center}
-.guide-cover #answer:not(:empty){margin-top:6px;padding:8px;border:1px solid var(--cover-outline);font-size:.9rem}
-.guide-cover #answer:empty{display:none}
-.guide-cover #answer-logo{display:block;width:132px;max-width:100%;height:auto;aspect-ratio:66/42;margin:8px auto;image-rendering:pixelated;filter:brightness(0);background:transparent}
-.guide-cover #answer[aria-busy=true]{display:grid;place-items:center}
+.guide-cover #answer-popup{position:absolute;inset:4px;z-index:4;background:var(--card);display:flex;flex-direction:column;gap:6px;padding:6px;min-height:0}
+.guide-cover #answer-popup[hidden]{display:none!important}
+.guide-cover #answer-popup .answer-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+.guide-cover #answer-popup h3{font-size:.9rem;margin:0}
+.guide-cover #answer{font-size:.9rem;line-height:1.5;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;touch-action:pan-y}
+.guide-cover #answer p{margin:0 0 8px;white-space:pre-wrap}
+.guide-cover #answer a{color:inherit;text-decoration:underline}
+.guide-cover #cover-tray:has(.bird-deck-stage>.bird-map-tile) #answer-popup{padding-bottom:calc(clamp(96px,42%,200px) + 6px)}
+.guide-cover.answer-open .bird-deck-stage{isolation:auto;z-index:auto}
+.guide-cover.answer-open .bird-deck-stage>.bird-card-details{visibility:hidden;pointer-events:none}
+.guide-cover.answer-open .bird-deck-stage>.bird-map-tile{z-index:5;visibility:visible}
+.guide-cover.answer-open #cover-tray:has(#search-results:empty){min-height:clamp(220px,45dvh,380px)}
+.guide-cover #submit #answer-logo{display:block;width:38px;height:auto;aspect-ratio:66/42;image-rendering:pixelated;filter:brightness(0);background:transparent}
+.guide-cover #submit #answer-logo[hidden],.guide-cover #submit .send-arrow[hidden]{display:none!important}
 .guide-cover #submit .send-arrow{position:relative;display:block;width:28px;height:26px}
 .guide-cover #submit .send-arrow::before{content:"";position:absolute;left:1px;right:3px;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
 .guide-cover #submit .send-arrow::after{content:"";position:absolute;right:3px;top:50%;width:12px;height:12px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
@@ -431,7 +441,7 @@ html{overflow-x:hidden;overflow-x:clip}
 /* Firma rr centrada en la fotografía; sin flujo adicional de página. */
 .guide-cover{margin-top:0;margin-bottom:0}
 @media(max-width:430px){.guide-cover{margin-top:0;margin-bottom:0}}
-.guide-cover #logo{width:clamp(27px,8vw,41px);height:auto;aspect-ratio:66/42;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(36.862745%);background:transparent}
+.guide-cover #logo{width:clamp(110px,35vw,154px);max-width:80%;height:auto;aspect-ratio:66/42;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(52.156862745%);background:transparent}
 .guide-cover #logo[hidden]{display:none}
 .guide-cover .bird-card-details.is-flipped #logo{visibility:hidden}
 /* El marco y su fondo quedan fijos; al deslizar solo viaja el contenido. */
@@ -497,6 +507,9 @@ html{overflow-x:hidden;overflow-x:clip}
     <button id="identify-submit" class="field-button" disabled>Buscar especies parecidas</button>
     <p class="notes cover-photo-help">La comparación se hace en el navegador con la muestra de Chiapas. La primera vez se descarga el modelo.</p>
   </form>
+  <section id="qa" class="panel" aria-label="Pregunta al archivo">
+  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta"><span class="send-arrow" aria-hidden="true"></span><canvas id="answer-logo" width="66" height="42" aria-hidden="true" hidden></canvas></button></form>
+</section>
   <div id="cover-tray">
     <p id="search-status" class="notes" role="status" hidden></p>
     <div id="static-deck" role="status" aria-live="polite"><p style="margin:8px">Cargando las aves…</p><noscript><p>Activa JavaScript para explorar el catálogo.</p></noscript></div>
@@ -535,6 +548,10 @@ html{overflow-x:hidden;overflow-x:clip}
         <canvas id="filter-preview-map" width="180" height="180" role="img" aria-label="Hábitat seleccionado en Chiapas"></canvas>
       </div>
     </div>
+    <section id="answer-popup" hidden role="region" aria-label="Respuesta">
+      <div class="answer-top"><h3>Respuesta</h3><button id="answer-close" type="button" class="square-control" aria-label="Cerrar respuesta">←</button></div>
+      <div id="answer" aria-live="polite" aria-atomic="true"></div>
+    </section>
   </div>
 </section>
 <details id="cover-map">
@@ -569,10 +586,6 @@ html{overflow-x:hidden;overflow-x:clip}
   <p id="bird-status" class="notes" aria-live="polite"></p>
   <div class="bird-grid" id="bird-grid"></div>
 </section>
-<section id="qa" class="panel" aria-label="Pregunta al archivo">
-  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta"><span class="send-arrow" aria-hidden="true"></span></button></form>
-  <div id="answer" aria-live="polite"></div>
-</section>
 <canvas id="logo" width="66" height="42" role="img" aria-label="Logo de Rómulo Romero" hidden></canvas>
 </main>
 <dialog id="bird-details" aria-labelledby="bird-details-title">
@@ -605,6 +618,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=36"></script>
+<script defer src="app.js?v=37"></script>
 </body>
 </html>

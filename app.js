@@ -1204,6 +1204,7 @@ function renderFieldResults(){
       (!size||traitGroups[size].test(row[2]))&&matchesPlumage(row[2])));
     birds=matches;
     if(searchPlace==='zone:0'&&!size&&!selectedColors.size){
+      birds.sort((a,b)=>(catalogTaxa.get(b[0][2])?.[1]||0)-(catalogTaxa.get(a[0][2])?.[1]||0));
       const first=birds.findIndex(([row])=>row[2]==='Setophaga pitiayumi');
       if(first>0)birds.unshift(...birds.splice(first,1));
     }
@@ -1266,6 +1267,7 @@ function setupTraitTiles(){
   let snapshot=null;
   function openTraits(){
     if(!popup.hidden)return;
+    closeAnswerSheet();
     snapshot={colors:[...selectedColors],size:sizeSelect.value,habitat:habitatSelect.value};
     const active=$('#search-results .bird-card-details:not(.is-behind)');
     active?.closeFlip?.();
@@ -1291,7 +1293,7 @@ function setupTraitTiles(){
   }
   closeTraitSheet=closeTraits;
   toggle.onclick=()=>popup.hidden?openTraits():closeTraits(false);
-  search.onclick=()=>closeTraits(true);
+  search.onclick=()=>{closeAnswerSheet();closeTraits(true);};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.preventDefault();closeTraits(false);toggle.focus();}});
   function optionButton(select,option,label){
     const button=node('button',label||option.textContent);
@@ -1341,6 +1343,7 @@ function setupFieldSearch(){
     renderFieldResults();
   }
   for(const button of buttons)button.onclick=()=>{
+    closeAnswerSheet();
     closeTraitSheet(false);
     searchMode=button.dataset.mode;
     $('.guide-cover').dataset.birdMode=searchMode;
@@ -2205,15 +2208,37 @@ async function init(){
   }
 }
 init().catch(error=>{console.error(error);$('#map-note').textContent='El mapa no se pudo cargar.';if(!$('#static-deck').hidden)$('#search-results').replaceChildren();$('#search-status').hidden=false;$('#static-deck').hidden=true;$('#search-status').textContent='No se pudo iniciar el catálogo. Recarga la página para volver a intentarlo.';});
+
+function closeAnswerSheet(){
+  const popup=$('#answer-popup');
+  if(!popup||popup.hidden)return;
+  popup.hidden=true;
+  $('.guide-cover').classList.remove('answer-open');
+  $('#search-results').removeAttribute('inert');
+}
+function openAnswerSheet(){
+  closeTraitSheet(false);
+  const active=$('#search-results .bird-card-details:not(.is-behind)');
+  active?.closeFlip?.();
+  $('#answer-popup').hidden=false;
+  $('.guide-cover').classList.add('answer-open');
+  $('#search-results').setAttribute('inert','');
+  $('#answer').scrollTop=0;
+}
+$('#answer-close').onclick=()=>{closeAnswerSheet();$('#question').focus({preventScroll:true});};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('#answer-popup').hidden){event.preventDefault();closeAnswerSheet();$('#question').focus({preventScroll:true});}
+});
 $('#ask').onsubmit=async event=>{
   event.preventDefault();
-  const question=$('#question').value.trim();
-  if(!question||$('#submit').disabled)return;
-  const answer=$('#answer');
-  $('#submit').disabled=true;
-  answer.setAttribute('aria-busy','true');
-  const loading=node('canvas');loading.id='answer-logo';loading.width=66;loading.height=42;loading.setAttribute('role','img');loading.setAttribute('aria-label','Consultando el acervo…');
-  answer.replaceChildren(loading);
+  const question=$('#question').value.trim(),submit=$('#submit');
+  if(!question||submit.disabled)return;
+  const answer=$('#answer'),loading=$('#answer-logo'),arrow=submit.querySelector('.send-arrow');
+  closeAnswerSheet();closeTraitSheet(false);
+  submit.disabled=true;
+  submit.setAttribute('aria-busy','true');
+  submit.setAttribute('aria-label','Consultando el acervo…');
+  arrow.hidden=true;loading.hidden=false;
   loading.getContext('2d')?.drawImage(logo,0,0);
   paintLogo();
   try{
@@ -2223,6 +2248,7 @@ $('#ask').onsubmit=async event=>{
     });
     if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();
+    openAnswerSheet();
     answer.replaceChildren(node('p',data.respuesta||'El acervo no devolvió una respuesta.'));
     if(data.fuentes?.length){
       const list=node('ol');
@@ -2234,8 +2260,14 @@ $('#ask').onsubmit=async event=>{
       answer.append(list);
     }
   }catch{
+    openAnswerSheet();
     answer.textContent='No se pudo consultar el acervo. Intenta de nuevo.';
-  }finally{answer.removeAttribute('aria-busy');$('#submit').disabled=false;}
+  }finally{
+    loading.hidden=true;arrow.hidden=false;
+    submit.removeAttribute('aria-busy');
+    submit.setAttribute('aria-label','Enviar pregunta');
+    submit.disabled=false;
+  }
 };
 const logo=$('#logo');
 const lc=logo.getContext('2d');
@@ -2252,7 +2284,7 @@ function paintLogo(){
   lc.imageSmoothingEnabled=false;
   lc.drawImage(image,Math.floor((logo.width-image.naturalWidth)/2),Math.floor((logo.height-image.naturalHeight)/2));
   const waiting=$('#answer-logo');
-  if(waiting){const ctx=waiting.getContext('2d');if(ctx){ctx.clearRect(0,0,waiting.width,waiting.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(logo,0,0);}}
+  if(waiting&&!waiting.hidden){const ctx=waiting.getContext('2d');if(ctx){ctx.clearRect(0,0,waiting.width,waiting.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(logo,0,0);}}
   frame=(frame+1)%logoFrames.length;
 }
 if(logoFrames[0].complete)paintLogo();
