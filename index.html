@@ -449,6 +449,7 @@ html{overflow-x:hidden;overflow-x:clip}
 #filter-popup #color-filters .color-swatch{width:22px;height:22px}
 
 #filter-popup #size-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+#filter-popup #size-hint{margin:6px 0 0;min-height:2.4em;line-height:1.2}
 #filter-popup .filter-habitat{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--filter-map-width);gap:6px;align-items:start}
 #filter-popup .filter-habitat-list{min-height:0;height:100%;display:flex;flex-direction:column}
 #filter-popup #trait-habitat{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
@@ -509,8 +510,9 @@ html{overflow-x:hidden;overflow-x:clip}
 
         <h3>Tamaño</h3>
     <div class="trait-panel" id="trait-size">
-      <select id="bird-size" aria-label="Tamaño" hidden><option value="">Cualquiera</option><option value="small">Como un gorrión o menor</option><option value="medium">Como una paloma</option><option value="large">Más grande que una paloma</option></select>
+      <select id="bird-size" aria-label="Tamaño" hidden><option value="">Todos</option><option value="small">Como un gorrión o menor</option><option value="medium">Como una paloma</option><option value="large">Más grande que una paloma</option></select>
       <div class="trait-options" id="size-options" role="group" aria-label="Tamaño del ave"></div>
+      <p id="size-hint" class="trait-section-label" aria-live="polite"></p>
     </div>
 
       </div>
@@ -595,6 +597,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=30"></script>
+<script defer src="app.js?v=31"></script>
 </body>
 </html>

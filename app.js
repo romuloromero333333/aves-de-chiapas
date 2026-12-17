@@ -1242,6 +1242,12 @@ function photoMatch([row],description=''){
 }
 let closeTraitSheet=()=>{};
 function syncTraitTiles(){
+  const hint=$('#size-hint');
+  if(hint){
+    const labels={small:'Pequeño: gorrión o menor',medium:'Mediano: como una paloma',large:'Grande: mayor que una paloma'};
+    const description=labels[$('#bird-size').value]||'';
+    if(hint.textContent!==description)hint.textContent=description;
+  }
   const toggle=$('#filter-toggle');
   if(toggle)toggle.classList.toggle('has-choice',selectedColors.size>0||Boolean($('#bird-size').value)||$('#bird-habitat').value!=='zone:0');
   for(const button of document.querySelectorAll('[data-trait-select]')){
@@ -1288,10 +1294,8 @@ function setupTraitTiles(){
     button.onclick=()=>{select.value=option.value;syncTraitTiles();if(select===habitatSelect)paintFilterPreview();};
     return button;
   }
-  const size=$('#bird-size'),labels=['Cualquiera','Pequeño','Mediano','Grande'];
+  const size=$('#bird-size'),labels=['Todos','Pequeño','Mediano','Grande'];
   for(const [index,option] of [...size.options].entries())$('#size-options').append(optionButton(size,option,labels[index]));
-  // Keep complete size definitions available as visible guidance.
-  $('#size-options').after(node('p','Pequeño: gorrión o menor · Mediano: paloma · Grande: mayor que una paloma','trait-section-label'));
   const habitat=$('#bird-habitat'),container=$('#habitat-options');
   for(const group of habitat.children){
     const grid=node('div','','trait-options');
