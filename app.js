@@ -2099,7 +2099,7 @@ function drawMiniMap(canvas,zones){
   for(let i=0;i<raster.length;i++){
     const id=raster[i];if(!id)continue;
     const x=i%w,y=Math.floor(i/w),offset=i*4;
-    image.data.set([...(zones.has(id)?[0,0,0]:[119,119,119]),255],offset);
+    image.data.set([...(zones.has(id)?[49,102,63]:[133,133,133]),255],offset);
   }
   layerCtx.putImageData(image,0,0);
   const [west,south,east,north]=atlas.bounds;
@@ -2123,7 +2123,7 @@ function renderFlatMap(raster,w,h,bounds){
     for(let i=0;i<raster.length;i++){
       const id=raster[i],x=i%w,y=Math.floor(i/w),offset=i*4;
       if(!id){image.data.set([0,0,0,0],offset);continue;}
-      const color=selected.has(id)?[0,0,0]:[119,119,119];
+      const color=selected.has(id)?[49,102,63]:[133,133,133];
       image.data.set([...color,255],offset);
     }
     layerCtx.putImageData(image,0,0);
