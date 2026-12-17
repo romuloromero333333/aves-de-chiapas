@@ -472,13 +472,13 @@ function limitBirdText(text,max){
 async function fillBirdDescription(scientific,section,here){
   const cached=offlineDescriptions.get(scientific);
   const renderCached=()=>{
-    section.replaceChildren(node('h3','Conoce esta especie'),node('p',cached.text));
+    section.replaceChildren(node('h3','Conoce esta especie'),node('h4','Descripción'),node('p',cached.text));
     const credit=node('p','','wiki-credit');credit.append(birdDetailLink('Wikipedia · autores',cached.url+'?action=history'),' · ',birdDetailLink('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'),' · extracto.');section.append(credit);
   };
   if(cached&&here())renderCached();
   const p=await getWikiBird(scientific);if(!here())return;
   if(!p&&cached)return;
-  section.replaceChildren(node('h3','Conoce esta especie'));
+  section.replaceChildren(node('h3','Conoce esta especie'),node('h4','Descripción'));
   if(!p){section.append(node('p','No hay una descripción en español disponible en este momento. Consulta las fuentes al final de la ficha.','bird-details-status'));return;}
   const parts=p.extract.split(/^={2,}\s*(.*?)\s*={2,}\s*$/m);
   if(parts[0]?.trim())section.append(node('p',limitBirdText(parts[0],850)));
@@ -506,6 +506,7 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
   title.textContent=name;
   const latin=node('p',scientific,'bird-details-latin');
   body.replaceChildren(latin);
+  const description=node('div','','bird-details-section bird-details-description');description.append(node('h3','Conoce esta especie'),node('h4','Descripción'),node('p','Consultando Wikipedia en español…','bird-details-status'));body.append(description);
   if(photo&&!panel){
     const figure=node('figure','','bird-details-photo');
     const image=node('img');
@@ -519,11 +520,12 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
   }
   const info=node('div','','bird-details-section');
   const grid=node('dl','','bird-details-grid');
-  birdDetailFact(grid,'Registros en Chiapas (iNaturalist)',catalogTaxa.has(scientific)?detailNumberFormat.format(catalogTaxa.get(scientific)[1]):null);
+  birdDetailFact(grid,'Registros en Chiapas',catalogTaxa.has(scientific)?detailNumberFormat.format(catalogTaxa.get(scientific)[1]):null);
   birdDetailFact(grid,'Fecha del registro',birdDateLabel(date));
   birdDetailFact(grid,'Ecorregión en Chiapas',zone);
   birdDetailFact(grid,'Tonos habituales',tones.join(', '));
-  const status=node('p','Consultando iNaturalist…','bird-details-status');
+  const status=node('p','','bird-details-status');
+  status.hidden=true;
   status.setAttribute('role','status');
   const taxonSection=node('div');
   info.append(node('h3','Datos del ave'),grid,status,taxonSection);
@@ -536,7 +538,6 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
   else{habitatSection.append(node('p','La muestra no tiene registros asociados a las ciudades disponibles. Consulta las regiones indicadas abajo.','bird-details-status'));}
   body.append(habitatSection);
   if(zones?.size){const zoneSection=node('div','','bird-details-section');zoneSection.append(node('h3','Zonas con registros en Chiapas'),node('p',[...zones].map(id=>zoneLabels[id]||cleanName(atlas.regions[id-1].name)).join(' · ')),node('p','Según la muestra de la guía; no representa toda su distribución.','bird-details-status'));body.append(zoneSection);}
-  const description=node('div','','bird-details-section bird-details-description');description.append(node('h3','Conoce esta especie'),node('p','Consultando Wikipedia en español…','bird-details-status'));body.append(description);
 
   const audioSection=node('div','','bird-details-section');
   audioSection.append(node('h3','Canto'));
@@ -555,7 +556,8 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
   if(photo)sources.append(birdDetailLink('Abrir fotografía original',photo));
   if(catalogTaxa.has(scientific))sources.append(birdDetailLink('Ficha de iNaturalist','https://www.inaturalist.org/taxa/'+catalogTaxa.get(scientific)[0]));
   sources.append(birdDetailLink('EncicloVida (CONABIO)','https://enciclovida.conabio.gob.mx/'));
-  body.append(sources);
+  const sourceDetails=node('details','','bird-details-source-details');
+  sourceDetails.append(node('summary','Fuentes y créditos'),sources);body.append(sourceDetails);
 
   const cleanup=()=>{
     dialog.querySelectorAll('audio').forEach(audio=>audio.pause());
@@ -583,7 +585,7 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
     if(observation){
       if(sameBirdTaxon(scientific,observation.taxon?.name)){
         birdDetailFact(grid,'Registrada por',observation.user?.login?'@'+observation.user.login:'');
-        birdDetailFact(grid,'Calidad en iNaturalist',detailGrades[observation.quality_grade]);
+        birdDetailFact(grid,'Calidad del registro',detailGrades[observation.quality_grade]);
       }else if(observation.taxon?.name){
         birdDetailFact(grid,'Identificación actual del registro',observation.taxon.name);
       }
@@ -604,13 +606,13 @@ function openBirdDetails(row,id,{recording,trigger,panel,onClose}={}){
           birdDetailFact(taxonFacts,'Orden',order?.name);
           const conservation=t.conservation_status;
           if(conservation?.status)birdDetailFact(taxonFacts,'Conservación'+(conservation.authority?' · '+conservation.authority:''),conservation.status_name||conservation.status); 
-          birdDetailFact(taxonFacts,'Registros de la especie en iNaturalist',Number.isSafeInteger(t.observations_count)?detailNumberFormat.format(t.observations_count):null);
+          birdDetailFact(taxonFacts,'Registros de la especie',Number.isSafeInteger(t.observations_count)?detailNumberFormat.format(t.observations_count):null);
           if(taxonFacts.childElementCount)taxonSection.append(taxonFacts);
           if(positiveBirdId(t.id))sources.append(birdDetailLink('Especie en iNaturalist','https://www.inaturalist.org/taxa/'+t.id));
         }else partial=true;
       }
     }catch{partial=true;}
-    if(here())status.textContent=partial?'Algunos datos en línea no están disponibles. La ficha conserva el registro de la guía.':'Datos de iNaturalist.';
+    if(here()){status.hidden=!partial;status.textContent=partial?'Algunos datos en línea no están disponibles. La ficha conserva el registro de la guía.':'';}
   })();
 }
 $('#bird-details-close').addEventListener('click',()=>$('#bird-details').close());
@@ -2202,10 +2204,14 @@ init().catch(error=>{console.error(error);$('#map-note').textContent='El mapa no
 $('#ask').onsubmit=async event=>{
   event.preventDefault();
   const question=$('#question').value.trim();
-  if(!question)return;
+  if(!question||$('#submit').disabled)return;
   const answer=$('#answer');
   $('#submit').disabled=true;
-  answer.textContent='Consultando el acervo…';
+  answer.setAttribute('aria-busy','true');
+  const loading=node('canvas');loading.id='answer-logo';loading.width=66;loading.height=42;loading.setAttribute('role','img');loading.setAttribute('aria-label','Consultando el acervo…');
+  answer.replaceChildren(loading);
+  loading.getContext('2d')?.drawImage(logo,0,0);
+  paintLogo();
   try{
     const response=await fetch(endpoint,{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -2225,7 +2231,7 @@ $('#ask').onsubmit=async event=>{
     }
   }catch{
     answer.textContent='No se pudo consultar el acervo. Intenta de nuevo.';
-  }finally{$('#submit').disabled=false;}
+  }finally{answer.removeAttribute('aria-busy');$('#submit').disabled=false;}
 };
 const logo=$('#logo');
 const lc=logo.getContext('2d');
@@ -2241,6 +2247,8 @@ function paintLogo(){
   lc.clearRect(0,0,logo.width,logo.height);
   lc.imageSmoothingEnabled=false;
   lc.drawImage(image,Math.floor((logo.width-image.naturalWidth)/2),Math.floor((logo.height-image.naturalHeight)/2));
+  const waiting=$('#answer-logo');
+  if(waiting){const ctx=waiting.getContext('2d');if(ctx){ctx.clearRect(0,0,waiting.width,waiting.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(logo,0,0);}}
   frame=(frame+1)%logoFrames.length;
 }
 if(logoFrames[0].complete)paintLogo();

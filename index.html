@@ -210,6 +210,14 @@ body{background:#c4c4c4}
 .guide-cover #submit{min-height:44px;width:44px;min-width:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0;background:#5e5e5e;color:#f0f0f0;font-size:1.4rem;line-height:1;display:grid;place-items:center}
 .guide-cover #answer:not(:empty){margin-top:6px;padding:8px;border:1px solid var(--cover-outline);font-size:.9rem}
 .guide-cover #answer:empty{display:none}
+.guide-cover #answer-logo{display:block;width:132px;max-width:100%;height:auto;aspect-ratio:66/42;margin:8px auto;image-rendering:pixelated;filter:brightness(0);background:transparent}
+.guide-cover #answer[aria-busy=true]{display:grid;place-items:center}
+.guide-cover #submit .send-arrow{position:relative;display:block;width:28px;height:26px}
+.guide-cover #submit .send-arrow::before{content:"";position:absolute;left:1px;right:3px;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
+.guide-cover #submit .send-arrow::after{content:"";position:absolute;right:3px;top:50%;width:12px;height:12px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.bird-details-source-details{margin:10px 0;font-size:.875rem;color:var(--muted)}
+.bird-details-source-details summary{cursor:pointer;text-underline-offset:.2em}
+.bird-details-description h3+h4{margin-top:0}
 @media(max-width:430px){.guide-cover{width:calc(100% - 16px);margin:8px auto}.guide-cover .bird-deck-head{line-height:1.25}.guide-cover .bird-deck-head span+span{font-size:.7rem}.guide-cover #field-search .bird-grid:not(:empty){column-gap:4px}}
 .guide-cover[data-bird-mode="see"] .bird-card-copy>.bird-note:not(.bird-card-latin){display:none}
 /* v4: cambios localizados sobre la carátula original */
@@ -562,7 +570,7 @@ html{overflow-x:hidden;overflow-x:clip}
   <div class="bird-grid" id="bird-grid"></div>
 </section>
 <section id="qa" class="panel" aria-label="Pregunta al archivo">
-  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta">→</button></form>
+  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta"><span class="send-arrow" aria-hidden="true"></span></button></form>
   <div id="answer" aria-live="polite"></div>
 </section>
 <canvas id="logo" width="66" height="42" role="img" aria-label="Logo de Rómulo Romero" hidden></canvas>
@@ -597,6 +605,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=31"></script>
+<script defer src="app.js?v=32"></script>
 </body>
 </html>
