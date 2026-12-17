@@ -220,7 +220,7 @@ body{background:#c4c4c4}
 .guide-cover.answer-open .bird-deck-stage>.bird-card-details{visibility:hidden;pointer-events:none}
 .guide-cover.answer-open .bird-deck-stage>.bird-map-tile{z-index:5;visibility:visible}
 .guide-cover.answer-open #cover-tray:has(#search-results:empty){min-height:clamp(220px,45dvh,380px)}
-.guide-cover #submit #answer-logo{display:block;width:38px;height:auto;aspect-ratio:66/42;image-rendering:pixelated;filter:brightness(0);background:transparent}
+.guide-cover #submit #answer-logo{display:block;width:38px;height:auto;aspect-ratio:512/425;image-rendering:auto;filter:brightness(0);background:transparent}
 .guide-cover #submit #answer-logo[hidden],.guide-cover #submit .send-arrow[hidden]{display:none!important}
 .guide-cover #submit .send-arrow{position:relative;display:block;width:28px;height:26px}
 .guide-cover #submit .send-arrow::before{content:"";position:absolute;left:1px;right:3px;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
@@ -443,7 +443,8 @@ body{max-width:100%;overflow-x:hidden}
 /* Firma rr centrada en la fotografía; sin flujo adicional de página. */
 .guide-cover{margin-top:0;margin-bottom:0}
 @media(max-width:430px){.guide-cover{margin-top:0;margin-bottom:0}}
-.guide-cover #logo{width:clamp(110px,35vw,154px);max-width:80%;height:auto;aspect-ratio:66/42;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:brightness(0) invert(52.156862745%);background:transparent}
+.guide-cover #logo{width:clamp(180px,60vw,270px);max-width:80%;height:auto;aspect-ratio:512/425;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;image-rendering:auto;filter:brightness(0);background:transparent}
+.guide-cover .bird-photo-frame>.bird-photo{position:relative;z-index:1}
 .guide-cover #logo[hidden]{display:none}
 .guide-cover .bird-card-details.is-flipped #logo{visibility:hidden}
 /* El marco y su fondo quedan fijos; al deslizar solo viaja el contenido. */
@@ -511,7 +512,7 @@ body{max-width:100%;overflow-x:hidden}
     <p class="notes cover-photo-help">La comparación se hace en el navegador con la muestra de Chiapas. La primera vez se descarga el modelo.</p>
   </form>
   <section id="qa" class="panel" aria-label="Pregunta al archivo">
-  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta"><span class="send-arrow" aria-hidden="true"></span><canvas id="answer-logo" width="66" height="42" aria-hidden="true" hidden></canvas></button></form>
+  <form id="ask"><input id="question" aria-label="Pregunta sobre las aves de Chiapas" required maxlength="320" placeholder="Pregunta sobre las aves…"><button id="submit" type="submit" aria-label="Enviar pregunta" title="Enviar pregunta"><span class="send-arrow" aria-hidden="true"></span><canvas id="answer-logo" width="128" height="106" aria-hidden="true" hidden></canvas></button></form>
 </section>
   <div id="cover-tray">
     <p id="search-status" class="notes" role="status" hidden></p>
@@ -589,7 +590,7 @@ body{max-width:100%;overflow-x:hidden}
   <p id="bird-status" class="notes" aria-live="polite"></p>
   <div class="bird-grid" id="bird-grid"></div>
 </section>
-<canvas id="logo" width="66" height="42" role="img" aria-label="Logo de Rómulo Romero" hidden></canvas>
+<canvas id="logo" width="512" height="425" role="img" aria-label="Logo de Rómulo Romero" hidden></canvas>
 </main>
 </div>
 <dialog id="bird-details" aria-labelledby="bird-details-title">
@@ -622,6 +623,6 @@ body{max-width:100%;overflow-x:hidden}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=41"></script>
+<script defer src="app.js?v=42"></script>
 </body>
 </html>
