@@ -46,7 +46,7 @@ h2{font-size:clamp(2.3rem,5vw,4.15rem)}
 .search-modes button{display:grid;place-items:center;min-height:clamp(72px,9vw,112px);border-width:0 0 1px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
 .search-modes button+button{border-left-width:1px}
 .search-modes button:focus-visible{outline-offset:-4px}
-.search-modes button[aria-pressed=true],.field-button:hover:not(:disabled){background:#5a5a5a;color:var(--light);border-color:#5a5a5a}
+.search-modes button[aria-pressed=true],.field-button:hover:not(:disabled){background:#858585;color:var(--light);border-color:#858585}
 .search-panel{margin:1rem 0}
 .trait-filters{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:.8rem}
 .trait-filters label{display:flex;flex-direction:column;gap:.15rem}
@@ -75,7 +75,7 @@ canvas{display:block}
 .bird-grid:empty{margin:0}
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:14px 0 8px}
 .color-filter{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:0;background:var(--control);padding:4px 8px}
-.color-filter[aria-pressed=true]{background:#5a5a5a;border-color:#5a5a5a;color:var(--light)}
+.color-filter[aria-pressed=true]{background:#858585;border-color:#858585;color:var(--light)}
 .color-swatch{width:13px;height:13px;border:1px solid #172117;display:inline-block;flex:none;background:var(--swatch)}
 .photo-sampler{margin:10px 0 17px}
 .photo-sampler input{display:block;margin-top:8px;font:inherit;padding:5px 0;max-width:100%}
@@ -166,7 +166,7 @@ body{background:#c4c4c4}
 .guide-cover .field-search{padding:0;margin:7px 0 0;border:0;background:transparent}
 .guide-cover .search-modes{margin:0;gap:1px;background:var(--cover-outline);border:1px solid var(--cover-outline)}
 .guide-cover .search-modes button{padding:4px 3px;min-height:36px;border:0;background:var(--cover-tile);font-size:clamp(.8rem,3.6vw,1rem)}
-.guide-cover .search-modes button[aria-pressed=true]{background:#5e5e5e;color:#f0f0f0}
+.guide-cover .search-modes button[aria-pressed=true]{background:#858585;color:#f0f0f0}
 .guide-cover .search-panel{margin:6px 0 0}
 .guide-cover .search-panel[hidden]{display:none}
 .guide-cover #mode-hear{margin:0}
@@ -197,7 +197,7 @@ body{background:#c4c4c4}
 .cover-map-toggle{display:grid;grid-template-columns:52px auto;justify-content:start;align-items:center;gap:6px;width:max-content;min-height:50px;margin:0 0 0 auto;padding:4px 9px 4px 4px;border:1px solid var(--cover-outline);background:var(--cover-tile);list-style:none;font-size:.875rem}
 .cover-map-toggle::-webkit-details-marker{display:none}
 .cover-map-toggle svg{display:block;width:52px;height:38px;border:1px solid var(--line);background:#cecece}
-#cover-map[open] .cover-map-toggle{background:#5e5e5e;color:#f0f0f0}
+#cover-map[open] .cover-map-toggle{background:#858585;color:#f0f0f0}
 .guide-cover #mapa{margin:6px 0 0;--panel-padding:10px;border-color:var(--cover-outline);font-size:.9rem}
 .guide-cover #terrain{height:clamp(235px,46vw,400px)}
 .guide-cover #zone-heading{font-size:clamp(1.45rem,6vw,2.25rem)}
@@ -207,7 +207,7 @@ body{background:#c4c4c4}
 .guide-cover #qa{margin:7px 0 0;padding:0;border:0;background:transparent}
 .guide-cover #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;border:1px solid var(--cover-outline);background:#bdbdbd}
 .guide-cover #question{min-width:0;width:100%;height:44px;padding:0 8px;border:0;font-size:.9rem;background:transparent}
-.guide-cover #submit{min-height:44px;width:44px;min-width:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0;background:#5e5e5e;color:#f0f0f0;font-size:1.4rem;line-height:1;display:grid;place-items:center}
+.guide-cover #submit{min-height:44px;width:44px;min-width:44px;margin:0;border-left:1px solid var(--cover-outline);padding:0;background:#858585;color:#f0f0f0;font-size:1.4rem;line-height:1;display:grid;place-items:center}
 .guide-cover #answer:not(:empty){margin-top:6px;padding:8px;border:1px solid var(--cover-outline);font-size:.9rem}
 .guide-cover #answer:empty{display:none}
 .guide-cover #answer-logo{display:block;width:132px;max-width:100%;height:auto;aspect-ratio:66/42;margin:8px auto;image-rendering:pixelated;filter:brightness(0);background:transparent}
@@ -276,13 +276,13 @@ html{overflow-x:hidden;overflow-x:clip}
 
 /* v8 · Filtros de la carátula y mapa cuadrado de cada ave. */
 .guide-cover .trait-tabs{margin:0}
-.trait-tabs button.has-choice:not([aria-expanded=true]){box-shadow:inset 0 -3px #5e5e5e}
-.trait-tabs button[aria-expanded=true]{background:#5e5e5e;color:#f0f0f0}
+.trait-tabs button.has-choice:not([aria-expanded=true]){box-shadow:inset 0 -3px #858585}
+.trait-tabs button[aria-expanded=true]{background:#858585;color:#f0f0f0}
 .trait-panel{margin-top:5px;padding:5px;border:1px solid var(--cover-outline);background:#b9b9b9}
 .trait-panel[hidden],.trait-panel select[hidden]{display:none!important}
 .trait-options,.trait-panel .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:var(--cover-outline);border:1px solid var(--cover-outline)}
 .trait-options button,.trait-panel .color-filter{min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:5px 3px;border:0;border-radius:0;background:var(--cover-tile);font-size:clamp(.73rem,3.1vw,.95rem);line-height:1.2;text-align:center;overflow-wrap:anywhere}
-.trait-options button[aria-pressed=true],.trait-panel .color-filter[aria-pressed=true]{background:#5e5e5e;color:#f0f0f0}
+.trait-options button[aria-pressed=true],.trait-panel .color-filter[aria-pressed=true]{background:#858585;color:#f0f0f0}
 .trait-panel .photo-sampler{margin:6px 0 0;font-size:.85rem}
 #size-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 #trait-habitat{max-height:min(42vh,320px);overflow-y:auto;overscroll-behavior:contain}
@@ -291,7 +291,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .bird-map-tile{position:absolute;bottom:1px;right:0;z-index:1;width:clamp(88px,33%,174px);aspect-ratio:1;display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--cover-outline);border-radius:0;background:#c4c4c4;padding:0;overflow:hidden;touch-action:manipulation}
 .bird-map-tile canvas{display:block;width:100%;height:0;flex:1;min-height:0;image-rendering:pixelated}
 .bird-map-tile span{display:block;flex:none;border-top:1px solid var(--cover-outline);background:var(--cover-tile);padding:3px 4px;font-size:clamp(.7rem,3vw,.85rem);line-height:1.15;text-align:center}
-.bird-map-tile:hover span,.bird-map-tile:focus-visible span{background:#5e5e5e;color:#f0f0f0}
+.bird-map-tile:hover span,.bird-map-tile:focus-visible span{background:#858585;color:#f0f0f0}
 .bird-map-tile:focus-visible{outline-offset:-3px}
 .guide-cover:has(#search-results .bird-map-tile) #cover-map:not([open]){margin:0}
 .guide-cover:has(#search-results .bird-map-tile) #cover-map:not([open])>.cover-map-toggle{display:none}
@@ -409,7 +409,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .bird-card-details.is-flipped>.flip-back{bottom:31px;background:var(--card)}
 .flip-top{border-bottom:1px solid var(--line)}
 .flip-return,.square-control,#bird-details-close{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;display:grid;place-items:center;border:1px solid var(--cover-outline);border-radius:0;background:var(--card);color:var(--ink);font-size:1.2rem;line-height:1;flex:none}
-.square-control:hover,.flip-return:hover,#bird-details-close:hover{background:#5e5e5e;color:var(--light)}
+.square-control:hover,.flip-return:hover,#bird-details-close:hover{background:#858585;color:var(--light)}
 .bird-sound .sound-player{display:flex;align-items:center;gap:7px;margin:6px 0;max-width:100%;touch-action:manipulation}
 .bird-sound .sound-player audio{display:none}
 .bird-sound .sound-progress{width:70px;min-width:0;flex:1;accent-color:var(--accent);padding:0;border:0}
@@ -439,15 +439,10 @@ html{overflow-x:hidden;overflow-x:clip}
 .guide-cover .bird-deck-stage>.bird-card-details .bird-photo-frame,
 .guide-cover .bird-deck-stage>.bird-card-details .bird-photo{background:transparent!important}
 /* Evita que se encimen dos fotografías o textos sobre el fondo fijo. */
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind{visibility:visible;background:transparent!important;box-shadow:none!important}
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind .bird-card-copy,
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind .bird-photo-frame,
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind .bird-photo,
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind .bird-photo img,
-.guide-cover .bird-deck-stage>.bird-card-details.is-behind .bird-title{background:transparent!important;box-shadow:none!important}
+.guide-cover .bird-deck-stage>.bird-card-details.is-behind{visibility:visible}
 /* Filter sheet overlays the card without changing the fixed map or deck dimensions. */
 .guide-cover .filter-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-.guide-cover #filter-search{background:#5e5e5e;color:#f0f0f0}
+.guide-cover #filter-search{background:#858585;color:#f0f0f0}
 #cover-tray{position:relative}
 #filter-popup{position:absolute;inset:4px;z-index:4;background:var(--card);padding:6px;display:grid;grid-template-rows:minmax(0,1fr) minmax(110px,var(--filter-map-width));gap:6px;--filter-map-width:clamp(96px,42%,200px)}
 #filter-popup[hidden]{display:none!important}
@@ -610,6 +605,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=34"></script>
+<script defer src="app.js?v=35"></script>
 </body>
 </html>

@@ -756,10 +756,8 @@ function replaceBirdCards(grid,cards){
     card.classList.remove('is-behind');card.removeAttribute('aria-hidden');card.removeAttribute('inert');
   }
   function revealBehind(card,step,progress){
-    const remaining=100-Math.max(0,Math.min(1,progress))*100;
-    const edge=remaining.toFixed(2)+'%';
-    card.style.transform='translate3d('+(step*remaining).toFixed(2)+'%,0,0)';
-    card.style.clipPath=step>0?'inset(0 '+edge+' 0 0)':'inset(0 0 0 '+edge+')';
+    const edge=(100-Math.max(0,Math.min(1,progress))*100).toFixed(2)+'%';
+    card.style.clipPath=step>0?'inset(0 0 0 '+edge+')':'inset(0 '+edge+' 0 0)';
   }
   function removeBehind(){if(behind){behind.remove();resetCard(behind);behind=null;behindStep=0;}}
   function prepareBehind(step){
@@ -769,6 +767,7 @@ function replaceBirdCards(grid,cards){
     if(!target)return null;
     behind=target;behindStep=step;resetCard(behind);behind.classList.add('is-behind');revealBehind(behind,step,0);
     behind.setAttribute('aria-hidden','true');behind.setAttribute('inert','');
+    behind.style.transform='scale(.965)';
     setCounter(behind,wrap(index+step));
     stage.insertBefore(behind,active());
     behind.loadPhoto?.();
@@ -820,7 +819,7 @@ function replaceBirdCards(grid,cards){
   async function glideBack(){
     if(busy)return;
     busy=true;stage.classList.remove('is-dragging');
-    const card=active();if(behind){behind.style.transition=reducedMotion.matches?'none':'transform 165ms ease-out, clip-path 165ms ease-out';revealBehind(behind,behindStep,0);}
+    const card=active();if(behind){behind.style.transition=reducedMotion.matches?'none':'clip-path 165ms ease-out';revealBehind(behind,behindStep,0);}
     await animateTo(card,'translate3d(0,0,0) rotate(0deg)',165);
     resetCard(card);removeBehind();busy=false;
   }
@@ -830,7 +829,7 @@ function replaceBirdCards(grid,cards){
     busy=true;gesture=null;stage.classList.remove('is-dragging');
     const old=active();
     const nextCard=prepareBehind(step);
-    if(nextCard){nextCard.style.transition=reducedMotion.matches?'none':'transform 180ms ease-out, clip-path 200ms ease-out';revealBehind(nextCard,step,1);}
+    if(nextCard){nextCard.style.transition=reducedMotion.matches?'none':'transform 180ms ease-out, clip-path 200ms ease-out';nextCard.style.transform='scale(1)';revealBehind(nextCard,step,1);}
     for(const audio of old.querySelectorAll('audio'))audio.pause();
     if(old.contains(document.activeElement))stage.focus({preventScroll:true});
     const distance=Math.max(stage.offsetWidth,window.innerWidth,200)*1.45;
@@ -864,7 +863,7 @@ function replaceBirdCards(grid,cards){
     if(event.cancelable)event.preventDefault();
     const step=dx>=0?-1:1,travel=dx*(available(step)?1:.22);
     const card=active(),back=prepareBehind(step);
-    if(back){back.style.transition='none';revealBehind(back,step,Math.min(1,Math.abs(travel)/Math.max(stage.offsetWidth,1)));}
+    if(back){const progress=Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.35,1));back.style.transform='scale('+(0.965+0.035*progress)+')';revealBehind(back,step,Math.min(1,Math.abs(dx)/Math.max(stage.offsetWidth*.7,1)));}
     card.style.transition='none';
     card.style.transform='translate3d('+travel+'px,'+Math.max(-25,Math.min(25,dy*.18))+'px,0) rotate('+Math.max(-18,Math.min(18,travel/16))+'deg)';
   }
