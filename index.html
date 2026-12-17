@@ -443,6 +443,11 @@ html{overflow-x:hidden;overflow-x:clip}
 #filter-popup .filter-top h3:not(:first-child){margin-top:8px}
 #filter-popup .trait-panel{position:static;border:0;background:transparent;margin:0;padding:0;max-height:none;overflow:visible;box-shadow:none}
 #filter-popup .trait-options button,#filter-popup .color-filter{min-height:32px;padding:4px 3px}
+#filter-popup #color-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+#filter-popup #color-filters .color-filter{font-size:0;line-height:1;gap:0;min-height:32px;padding:3px}
+#filter-popup #color-filters .color-filter[data-color=""]::after{content:"Todos";font-size:.7rem}
+#filter-popup #color-filters .color-swatch{width:22px;height:22px}
+
 #filter-popup #size-options{grid-template-columns:repeat(4,minmax(0,1fr))}
 #filter-popup .filter-habitat{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--filter-map-width);gap:6px;align-items:start}
 #filter-popup .filter-habitat-list{min-height:0;height:100%;display:flex;flex-direction:column}
