@@ -1191,13 +1191,15 @@ function renderFieldResults(){
   const entries=fieldEntries(searchPlace);
   let birds;
   if(searchMode==='hear'){
+    const size=$('#bird-size').value;
+    const candidates=entries.filter(([row])=>(!size||traitGroups[size].test(row[2]))&&matchesPlumage(row[2]));
     const month=Number(new Intl.DateTimeFormat('es-MX',{month:'numeric',timeZone:'America/Mexico_City'}).format(new Date()));
-    const ranked=distinctBirds([...entries].sort((a,b)=>monthDistance(a[0][3],month)-monthDistance(b[0][3],month)||b[0][3].localeCompare(a[0][3])));
+    const ranked=distinctBirds(candidates.sort((a,b)=>monthDistance(a[0][3],month)-monthDistance(b[0][3],month)||b[0][3].localeCompare(a[0][3])));
     const recorded=ranked.filter(([row])=>fieldMedia.sounds[row[2]]);
     birds=(recorded.length?recorded:ranked).slice(0,3);
     status.textContent=birds.length
       ? birds.length+' aves de la muestra · '+place+(recorded.length?' · Grabaciones disponibles.':' · Puedes buscar cantos en cada ficha.')
-      : 'La muestra todavía no tiene aves para este lugar. Prueba otra zona.';
+      : 'No hay coincidencias en la muestra. Prueba quitando un filtro o eligiendo otro lugar.';
   }else{
     const size=$('#bird-size').value;
     const matches=distinctBirds(entries.filter(([row])=>
@@ -1322,6 +1324,7 @@ function setupTraitTiles(){
 }
 function setupFieldSearch(){
   const buttons=[...document.querySelectorAll('[data-mode]')];
+  const filterActions=$('.filter-actions');
   const photo=$('#identify-file'),preview=$('#identify-preview'),submit=$('#identify-submit'),status=$('#search-status');
   const example=$('#identify-example');
   function setPreview(url,isExample=false){
@@ -1353,6 +1356,7 @@ function setupFieldSearch(){
       $('#mode-'+tab.dataset.mode).hidden=!selected;
     }
     if(searchMode==='photo')status.textContent=photoStatus;
+    else $('#mode-'+searchMode).append(filterActions);
     renderFieldResults();
   };
   $('#bird-size').onchange=renderFieldResults;

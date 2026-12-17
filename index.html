@@ -169,7 +169,7 @@ body{background:#c4c4c4}
 .guide-cover .search-modes button[aria-pressed=true]{background:#858585;color:#f0f0f0}
 .guide-cover .search-panel{margin:6px 0 0}
 .guide-cover .search-panel[hidden]{display:none}
-.guide-cover #mode-hear{margin:0}
+.guide-cover #mode-hear{margin:6px 0 0}
 .cover-photo-help{font-size:.87rem}
 .cover-filters{border:1px solid var(--cover-outline);background:#b9b9b9;margin:0;padding:2px 8px 3px}
 .cover-filters>summary{padding:4px 0;font-size:.875rem}
@@ -426,7 +426,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .bird-sound .sound-time{white-space:nowrap;font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--muted)}
 .bird-deck-stage>.bird-map-tile,.bird-map-tile,.bird-deck-stage>.bird-map-tile canvas,#static-deck .static-bird>summary>.bird-map-tile,#static-deck .static-bird>summary>.bird-map-tile img,#static-deck .static-fixed-map{background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
 .bird-deck-stage>.bird-map-tile{pointer-events:none}
-#mode-see{position:relative;z-index:10}
+#mode-see,#mode-hear{position:relative;z-index:10}
 #mode-see .trait-panel{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:3px;padding:5px;border:1px solid var(--cover-outline);background:var(--cover-tile);max-height:min(50vh,400px);overflow:auto;overscroll-behavior:contain;box-shadow:0 5px 9px #0002}
 #mode-see .trait-panel[hidden]{display:none!important}
 #static-deck .static-deck-cards{direction:ltr}
@@ -618,6 +618,6 @@ html{overflow-x:hidden;overflow-x:clip}
   document.addEventListener('DOMContentLoaded',placeSignature,{once:true});
 })();
 </script>
-<script defer src="app.js?v=37"></script>
+<script defer src="app.js?v=38"></script>
 </body>
 </html>
