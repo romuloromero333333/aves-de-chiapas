@@ -1203,6 +1203,10 @@ function renderFieldResults(){
     const matches=distinctBirds(entries.filter(([row])=>
       (!size||traitGroups[size].test(row[2]))&&matchesPlumage(row[2])));
     birds=matches;
+    if(searchPlace==='zone:0'&&!size&&!selectedColors.size){
+      const first=birds.findIndex(([row])=>row[2]==='Setophaga pitiayumi');
+      if(first>0)birds.unshift(...birds.splice(first,1));
+    }
     status.textContent=matches.length
       ? matches.length+' especies registradas · '+place+'.'
       : 'No hay coincidencias en la muestra. Prueba quitando un filtro o eligiendo otro lugar.';
